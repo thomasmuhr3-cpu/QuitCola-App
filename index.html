@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaReset — Frei von Cola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════════ */
+:root {
+  --bg:         #050d14;
+  --surface:    #0a1a27;
+  --surface2:   #0f2438;
+  --accent:     #00d4ff;
+  --accent2:    #00ff9d;
+  --accent3:    #ff6b35;
+  --danger:     #ff4757;
+  --gold:       #ffd500;
+  --premium:    #a855f7;
+  --premium2:   #ec4899;
+  --text:       #e8f4f8;
+  --text-muted: #5a8a9f;
+  --border:     rgba(0,212,255,0.12);
+  --glow:       0 0 40px rgba(0,212,255,0.15);
+  --card-bg:    rgba(10,26,39,0.85);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── BUBBLES ── */
+.bg-canvas {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0; overflow: hidden;
+}
+.bubble {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(0,212,255,0.15), transparent 70%);
+  border: 1px solid rgba(0,212,255,0.08);
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(100vh) scale(0.5); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 0.5; }
+  100% { transform: translateY(-200px) scale(1.2); opacity: 0; }
+}
+
+/* ── LAYOUT ── */
+.app {
+  position: relative; z-index: 1;
+  max-width: 480px; margin: 0 auto;
+  padding: 0 16px 100px;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%,100% { box-shadow: 0 8px 24px rgba(0,255,157,0.1); }
+  50%      { box-shadow: 0 8px 32px rgba(0,255,157,0.35); }
+}
+@keyframes premiumPulse {
+  0%,100% { box-shadow: 0 8px 24px rgba(168,85,247,0.2); }
+  50%      { box-shadow: 0 8px 40px rgba(168,85,247,0.5); }
+}
+@keyframes bounce {
+  from { transform: scale(1); }
+  to   { transform: scale(1.15); }
+}
+@keyframes confettiFall {
+  0%   { opacity: 1; transform: translateY(-20px) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes lockBounce {
+  0%,100% { transform: scale(1) rotate(0deg); }
+  25%      { transform: scale(1.2) rotate(-8deg); }
+  75%      { transform: scale(1.2) rotate(8deg); }
+}
+
+/* ── HEADER ── */
+header {
+  padding: 28px 0 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 0 20px rgba(0,212,255,0.4);
+}
+.logo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 900; letter-spacing: -0.5px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.streak-badge {
+  background: linear-gradient(135deg, #ff6b35, #ff9500);
+  border-radius: 20px; padding: 6px 14px;
+  font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; gap: 5px;
+  box-shadow: 0 0 16px rgba(255,107,53,0.4);
+}
+
+/* ── ONBOARDING ── */
+#onboarding {
+  min-height: 100vh; display: flex; flex-direction: column;
+  justify-content: center; padding: 40px 0;
+}
+.ob-step { display: none; }
+.ob-step.active { display: block; animation: fadeIn 0.5s ease; }
+.ob-emoji { font-size: 72px; text-align: center; margin-bottom: 24px; }
+.ob-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px; font-weight: 900; line-height: 1.1;
+  text-align: center; margin-bottom: 16px;
+}
+.ob-title em { font-style: italic; color: var(--accent); }
+.ob-sub {
+  text-align: center; color: var(--text-muted);
+  font-size: 16px; line-height: 1.6; margin-bottom: 36px;
+}
+.input-label {
+  font-size: 13px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--text-muted);
+  margin-bottom: 10px; display: block;
+}
+.styled-input {
+  width: 100%; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px 20px; font-family: 'DM Sans', sans-serif;
+  font-size: 16px; color: var(--text); outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s; margin-bottom: 20px;
+}
+.styled-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+}
+.option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+.option-btn {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px 12px; text-align: center;
+  cursor: pointer; transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif; color: var(--text);
+  font-size: 14px; font-weight: 500;
+}
+.option-btn .opt-icon { font-size: 28px; display: block; margin-bottom: 6px; }
+.option-btn:hover, .option-btn.selected {
+  border-color: var(--accent);
+  background: rgba(0,212,255,0.08);
+  box-shadow: 0 0 20px rgba(0,212,255,0.1);
+}
+
+/* ── BUTTONS ── */
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), #0099bb);
+  border: none; border-radius: 16px; padding: 18px;
+  font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 600;
+  color: #050d14; cursor: pointer; transition: all 0.2s;
+  letter-spacing: 0.02em; box-shadow: 0 8px 32px rgba(0,212,255,0.3);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,212,255,0.4); }
+.btn-primary:active { transform: translateY(0); }
+
+/* ── MAIN APP ── */
+#mainApp { display: none; animation: fadeIn 0.6s ease; }
+
+/* ── VIEWS ── */
+.view { display: none; }
+.view.active { display: block; animation: fadeIn 0.4s ease; }
+
+/* ── SECTION TITLES ── */
+.section-title {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px;
+}
+
+/* ── HERO CARD ── */
+.hero-card {
+  background: linear-gradient(135deg, #0a1a27, #0f2438);
+  border: 1px solid var(--border); border-radius: 28px;
+  padding: 28px 24px; margin-bottom: 16px;
+  position: relative; overflow: hidden; box-shadow: var(--glow);
+}
+.hero-card::before {
+  content: ''; position: absolute; top: -60px; right: -60px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(0,212,255,0.12), transparent 70%);
+  border-radius: 50%;
+}
+.days-label {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;
+}
+.days-number {
+  font-family: 'Playfair Display', serif;
+  font-size: 80px; font-weight: 900; line-height: 1;
+  background: linear-gradient(135deg, #ffffff, var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 4px;
+}
+.days-unit { font-size: 18px; color: var(--text-muted); font-weight: 300; margin-bottom: 20px; }
+.progress-bar-wrap {
+  background: rgba(255,255,255,0.07); border-radius: 20px;
+  height: 6px; overflow: hidden; margin-bottom: 8px;
+}
+.progress-bar-fill {
+  height: 100%; border-radius: 20px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width 1s ease; box-shadow: 0 0 10px rgba(0,212,255,0.6);
+}
+.progress-label {
+  font-size: 12px; color: var(--text-muted);
+  display: flex; justify-content: space-between;
+}
+
+/* ── STATS ── */
+.stats-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px; margin-bottom: 16px;
+}
+.stat-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 18px; padding: 16px 12px; text-align: center;
+  backdrop-filter: blur(10px); transition: transform 0.2s;
+}
+.stat-card:hover { transform: translateY(-3px); }
+.stat-icon { font-size: 22px; margin-bottom: 6px; }
+.stat-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 700; color: var(--accent);
+  line-height: 1; margin-bottom: 4px;
+}
+.stat-label { font-size: 10px; color: var(--text-muted); font-weight: 500; letter-spacing: 0.05em; }
+
+/* ── ACTION BUTTONS ── */
+.action-section { margin-bottom: 16px; }
+.action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.action-btn {
+  border: none; border-radius: 18px; padding: 20px 16px;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  font-weight: 600; font-size: 14px; transition: all 0.2s;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  position: relative; overflow: hidden;
+}
+.action-btn .btn-icon { font-size: 30px; }
+
+.btn-bad {
+  background: rgba(255,71,87,0.12); border: 1px solid rgba(255,71,87,0.3); color: #ff6b7a;
+}
+.btn-bad:hover { background: rgba(255,71,87,0.2); box-shadow: 0 8px 24px rgba(255,71,87,0.2); transform: scale(1.02); }
+
+.btn-good {
+  background: rgba(0,255,157,0.08); border: 1px solid rgba(0,255,157,0.25); color: var(--accent2);
+  animation: pulse 2s infinite;
+}
+.btn-good:hover { background: rgba(0,255,157,0.15); box-shadow: 0 8px 24px rgba(0,255,157,0.2); transform: scale(1.02); }
+
+/* ── PREMIUM CRAVING BUTTON ── */
+.btn-craving {
+  background: linear-gradient(135deg, rgba(168,85,247,0.12), rgba(236,72,153,0.08));
+  border: 1px solid rgba(168,85,247,0.3); color: #c084fc;
+  animation: premiumPulse 2.5s infinite;
+  grid-column: 1 / -1; /* full width */
+  flex-direction: row; justify-content: center; gap: 12px;
+  padding: 18px 24px;
+}
+.btn-craving:hover {
+  background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(236,72,153,0.15));
+  box-shadow: 0 8px 32px rgba(168,85,247,0.3); transform: scale(1.01);
+}
+.btn-craving .btn-icon { font-size: 26px; }
+.btn-craving .btn-label { text-align: left; }
+.btn-craving .btn-label strong { display: block; font-size: 15px; }
+.btn-craving .btn-label span { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+
+/* ── SMART REPLACEMENT ENGINE CARD ── */
+.smart-engine-card {
+  background: linear-gradient(135deg, rgba(168,85,247,0.08), rgba(236,72,153,0.05));
+  border: 1px solid rgba(168,85,247,0.2);
+  border-radius: 20px; padding: 20px; margin-bottom: 16px;
+  position: relative; overflow: hidden;
+}
+.smart-engine-card::before {
+  content: ''; position: absolute; top: -40px; right: -40px;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, rgba(168,85,247,0.15), transparent 70%);
+  border-radius: 50%;
+}
+.engine-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+}
+.engine-tag {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--premium);
+  background: rgba(168,85,247,0.15); padding: 4px 10px; border-radius: 20px;
+  display: flex; align-items: center; gap: 6px;
+}
+.engine-locked-overlay {
+  background: rgba(168,85,247,0.08);
+  border: 1px dashed rgba(168,85,247,0.3);
+  border-radius: 14px; padding: 20px;
+  text-align: center; cursor: pointer;
+  transition: all 0.2s; display: none;
+}
+.engine-locked-overlay:hover { background: rgba(168,85,247,0.15); }
+.engine-locked-overlay .lock-icon { font-size: 28px; margin-bottom: 8px; animation: lockBounce 2s ease infinite; }
+.engine-content { display: none; }
+.engine-content.show { display: block; }
+
+.suggestion-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid rgba(168,85,247,0.1);
+}
+.suggestion-item:last-child { border-bottom: none; padding-bottom: 0; }
+.suggestion-item:first-child { padding-top: 0; }
+.suggestion-icon {
+  width: 38px; height: 38px; min-width: 38px;
+  background: rgba(168,85,247,0.1); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.suggestion-content h4 { font-size: 14px; font-weight: 600; margin-bottom: 3px; color: var(--text); }
+.suggestion-content p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+/* ── PREMIUM UPGRADE BUTTON ── */
+.upgrade-btn {
+  width: 100%; border: none; border-radius: 16px; padding: 18px;
+  font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700;
+  cursor: pointer; transition: all 0.25s; letter-spacing: 0.03em;
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #a855f7, #ec4899, #a855f7);
+  background-size: 200% auto; color: white;
+  box-shadow: 0 8px 32px rgba(168,85,247,0.4);
+  animation: shimmer 3s linear infinite;
+}
+.upgrade-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(168,85,247,0.55); }
+.upgrade-btn:active { transform: translateY(0); }
+.upgrade-btn .price-tag {
+  display: inline-block; background: rgba(255,255,255,0.2);
+  border-radius: 20px; padding: 2px 10px; font-size: 13px;
+  margin-left: 8px; font-weight: 600; vertical-align: middle;
+}
+/* Premium active state */
+.upgrade-btn.active {
+  background: linear-gradient(135deg, #00d4ff, #00ff9d);
+  box-shadow: 0 8px 32px rgba(0,212,255,0.4);
+  animation: none;
+}
+
+/* ── PREMIUM BADGE ── */
+.premium-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(236,72,153,0.1));
+  border: 1px solid rgba(168,85,247,0.3); border-radius: 20px;
+  padding: 5px 12px; font-size: 12px; font-weight: 700;
+  color: #c084fc; letter-spacing: 0.05em;
+}
+
+/* ── CHALLENGE CARD ── */
+.challenge-card {
+  background: linear-gradient(135deg, rgba(255,107,53,0.1), rgba(255,149,0,0.08));
+  border: 1px solid rgba(255,107,53,0.2); border-radius: 20px;
+  padding: 20px; margin-bottom: 16px; cursor: pointer; transition: all 0.2s;
+}
+.challenge-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,107,53,0.15); }
+.challenge-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.challenge-tag {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--accent3); background: rgba(255,107,53,0.15); padding: 4px 10px; border-radius: 20px;
+}
+.challenge-xp { font-size: 13px; font-weight: 700; color: #ff9500; }
+.challenge-title { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+.challenge-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+.challenge-done-btn {
+  margin-top: 14px; width: 100%;
+  background: linear-gradient(135deg, #ff6b35, #ff9500);
+  border: none; border-radius: 12px; padding: 12px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+  color: white; cursor: pointer; transition: all 0.2s;
+}
+.challenge-done-btn:hover { opacity: 0.9; transform: scale(1.02); }
+.challenge-done-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* ── LOG CARD ── */
+.log-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 20px; padding: 20px; margin-bottom: 16px;
+  backdrop-filter: blur(10px);
+}
+.log-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px;
+}
+.log-item:last-child { border-bottom: none; }
+.log-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.log-dot.bad { background: var(--danger); }
+.log-dot.good { background: var(--accent2); }
+.log-dot.premium { background: var(--premium); }
+.log-time { color: var(--text-muted); font-size: 11px; margin-left: auto; }
+
+/* ── WEEK GRAPH ── */
+.tips-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 20px; padding: 20px; margin-bottom: 16px; backdrop-filter: blur(10px);
+}
+.week-graph {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  height: 80px; gap: 6px; margin: 16px 0;
+}
+.day-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.day-bar { width: 100%; border-radius: 6px 6px 0 0; transition: height 0.5s ease; min-height: 4px; }
+.day-bar.cola { background: linear-gradient(to top, #ff4757, #ff6b7a); }
+.day-bar.water { background: linear-gradient(to top, var(--accent), var(--accent2)); }
+.day-bar-label { font-size: 10px; color: var(--text-muted); }
+.graph-legend { display: flex; gap: 16px; justify-content: center; margin-top: 8px; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); }
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+/* ── ACHIEVEMENTS ── */
+.achievements-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 20px; padding: 20px; margin-bottom: 16px; backdrop-filter: blur(10px);
+}
+.achievement-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-top: 12px; }
+.achievement { text-align: center; opacity: 0.3; transition: all 0.3s; }
+.achievement.unlocked { opacity: 1; }
+.achievement-icon {
+  font-size: 28px; width: 52px; height: 52px;
+  background: rgba(255,255,255,0.04); border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 6px; border: 1px solid var(--border); transition: all 0.3s;
+}
+.achievement.unlocked .achievement-icon {
+  background: rgba(0,212,255,0.1); border-color: rgba(0,212,255,0.3);
+  box-shadow: 0 0 16px rgba(0,212,255,0.15);
+}
+.achievement-name { font-size: 10px; color: var(--text-muted); line-height: 1.3; }
+
+/* ── SETTINGS ── */
+.settings-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 20px; overflow: hidden; margin-bottom: 16px; backdrop-filter: blur(10px);
+}
+.setting-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.04);
+  cursor: pointer; transition: background 0.2s;
+}
+.setting-item:last-child { border-bottom: none; }
+.setting-item:hover { background: rgba(255,255,255,0.03); }
+.setting-left { display: flex; align-items: center; gap: 12px; }
+.setting-icon { font-size: 20px; width: 36px; text-align: center; }
+.setting-name { font-size: 14px; font-weight: 500; }
+.setting-value { font-size: 13px; color: var(--text-muted); }
+.toggle {
+  width: 44px; height: 24px; background: var(--surface2); border-radius: 12px;
+  position: relative; cursor: pointer; transition: background 0.3s; border: 1px solid var(--border);
+}
+.toggle.on { background: var(--accent); }
+.toggle::after {
+  content: ''; position: absolute; width: 18px; height: 18px;
+  background: white; border-radius: 50%; top: 2px; left: 2px; transition: transform 0.3s;
+}
+.toggle.on::after { transform: translateX(20px); }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(5,13,20,0.92); backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-around;
+  padding: 12px 0 20px; z-index: 100;
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 4px; cursor: pointer; transition: all 0.2s;
+  padding: 4px 16px; border-radius: 12px;
+}
+.nav-item:hover { background: rgba(255,255,255,0.04); }
+.nav-item.active .nav-icon, .nav-item.active .nav-label { color: var(--accent); }
+.nav-icon { font-size: 22px; transition: transform 0.2s; }
+.nav-item:hover .nav-icon { transform: translateY(-2px); }
+.nav-label { font-size: 10px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.05em; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed; bottom: 90px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 16px;
+  padding: 14px 20px; font-size: 14px; font-weight: 500;
+  z-index: 1000; opacity: 0; pointer-events: none; transition: all 0.3s;
+  white-space: nowrap; box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+  max-width: calc(100vw - 40px); white-space: normal; text-align: center;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── MODAL (bottom sheet) ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(5,13,20,0.85); backdrop-filter: blur(8px);
+  z-index: 500; display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+.modal-sheet {
+  background: var(--surface); border-radius: 28px 28px 0 0;
+  border: 1px solid var(--border); border-bottom: none;
+  padding: 28px 24px 40px; width: 100%; max-width: 480px;
+  transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.modal-overlay.show .modal-sheet { transform: translateY(0); }
+.modal-handle {
+  width: 40px; height: 4px; background: rgba(255,255,255,0.1);
+  border-radius: 2px; margin: 0 auto 20px;
+}
+.modal-title { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+.modal-sub { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; line-height: 1.6; }
+.amount-selector { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 20px; }
+.amount-btn {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 8px; text-align: center; cursor: pointer; transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif; color: var(--text); font-size: 14px; font-weight: 500;
+}
+.amount-btn:hover, .amount-btn.selected {
+  border-color: var(--danger); background: rgba(255,71,87,0.1); color: #ff6b7a;
+}
+
+/* ── PREMIUM MODAL ── */
+#premiumModal .modal-sheet { background: linear-gradient(160deg, #0a0f1e, #150a27); }
+.premium-modal-icon { font-size: 60px; text-align: center; margin-bottom: 16px; }
+.premium-price-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.2);
+  border-radius: 14px; padding: 14px 18px; margin-bottom: 20px;
+}
+.premium-price-row .price { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 900; color: var(--premium); }
+.premium-price-row .per { font-size: 13px; color: var(--text-muted); }
+.feature-list { margin-bottom: 24px; }
+.feature-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 14px;
+}
+.feature-row:last-child { border-bottom: none; }
+.feature-check { color: var(--premium); font-size: 16px; }
+
+/* ── CRAVING INTERVENTION MODAL ── */
+#cravingModal .modal-sheet { background: linear-gradient(160deg, #0a1a27, #0d1a2a); }
+.craving-steps { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+.craving-step {
+  display: flex; align-items: flex-start; gap: 14px;
+  background: rgba(0,212,255,0.05); border: 1px solid rgba(0,212,255,0.1);
+  border-radius: 14px; padding: 14px;
+}
+.step-num {
+  min-width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(0,212,255,0.15); display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: var(--accent); flex-shrink: 0;
+}
+.step-text h4 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.step-text p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+.replacement-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,255,157,0.08); border: 1px solid rgba(0,255,157,0.2);
+  border-radius: 20px; padding: 10px 16px; font-size: 14px; font-weight: 500;
+  color: var(--accent2); margin: 4px;
+}
+
+/* ── CELEBRATION ── */
+.celebration {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(5,13,20,0.9); opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.celebration.show { opacity: 1; pointer-events: all; }
+.celebration-content { text-align: center; padding: 40px; }
+.celebration-emoji { font-size: 80px; animation: bounce 0.6s ease infinite alternate; }
+.celebration-title {
+  font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 900;
+  margin: 20px 0 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.celebration-sub { color: var(--text-muted); font-size: 16px; margin-bottom: 32px; }
+
+/* ── CONFETTI ── */
+.confetti-piece {
+  position: fixed; width: 8px; height: 8px; border-radius: 2px;
+  opacity: 0; animation: confettiFall 3s ease forwards;
+  pointer-events: none; z-index: 10000;
+}
+
+/* ── RESET BUTTON ── */
+.reset-btn {
+  background: rgba(255,71,87,0.1); border: 1px solid rgba(255,71,87,0.2);
+  border-radius: 12px; padding: 14px; width: 100%;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; color: #ff6b7a;
+  cursor: pointer; font-weight: 500; transition: all 0.2s; margin-top: 8px;
+}
+.reset-btn:hover { background: rgba(255,71,87,0.18); }
+.version-tag { text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 20px; opacity: 0.5; }
+
+/* ── TIMER ── */
+.timer-display {
+  font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 900;
+  text-align: center; color: var(--accent); margin: 12px 0 4px;
+  letter-spacing: 4px;
+}
+.timer-label { text-align: center; font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+
+/* ── SCIENCE VIEW ── */
+.science-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 20px; padding: 20px; margin-bottom: 16px; backdrop-filter: blur(10px);
+}
+.habit-loop { display: flex; align-items: center; justify-content: center; gap: 0; margin: 20px 0; flex-wrap: nowrap; }
+.loop-node { text-align: center; padding: 12px 10px; background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.15); border-radius: 14px; flex: 1; }
+.loop-arrow { font-size: 18px; color: var(--text-muted); padding: 0 4px; flex-shrink: 0; }
+.loop-icon { font-size: 22px; margin-bottom: 4px; }
+.loop-label { font-size: 10px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.loop-desc { font-size: 10px; color: var(--text-muted); margin-top: 3px; }
+</style>
+</head>
+<body>
+
+<!-- Animated bubbles background -->
+<div class="bg-canvas" id="bgCanvas"></div>
+
+<!-- ══════════════════════════════════════════
+     ONBOARDING
+══════════════════════════════════════════ -->
+<div class="app" id="onboarding">
+
+  <div class="ob-step active" id="ob0">
+    <div class="ob-emoji">🥤➡️💧</div>
+    <h1 class="ob-title">Schluss mit Cola.<br><em>Für immer.</em></h1>
+    <p class="ob-sub">AquaReset hilft dir, Schritt für Schritt von zuckerhaltigen Getränken loszukommen — wissenschaftlich fundiert, kein Willenskampf.</p>
+    <button class="btn-primary" onclick="nextObStep()">Jetzt starten →</button>
+  </div>
+
+  <div class="ob-step" id="ob1">
+    <div class="ob-emoji">📊</div>
+    <h1 class="ob-title">Wie viel trinkst du <em>täglich?</em></h1>
+    <p class="ob-sub">Ehrlich sein hilft — keine Wertung.</p>
+    <div class="option-grid">
+      <button class="option-btn" onclick="selectOb(this,'daily','1')"><span class="opt-icon">🥤</span>1 Glas/Dose</button>
+      <button class="option-btn" onclick="selectOb(this,'daily','2-3')"><span class="opt-icon">🥤🥤</span>2–3 Gläser</button>
+      <button class="option-btn" onclick="selectOb(this,'daily','4-5')"><span class="opt-icon">🧃</span>4–5 Gläser</button>
+      <button class="option-btn" onclick="selectOb(this,'daily','6+')"><span class="opt-icon">🚿</span>6+ Gläser</button>
+    </div>
+    <button class="btn-primary" onclick="nextObStep()">Weiter →</button>
+  </div>
+
+  <div class="ob-step" id="ob2">
+    <div class="ob-emoji">⚡</div>
+    <h1 class="ob-title">Wann <em>greifst du</em> meist zur Cola?</h1>
+    <p class="ob-sub">Wir identifizieren deinen Trigger, um ihn zu ersetzen.</p>
+    <div class="option-grid">
+      <button class="option-btn" onclick="selectOb(this,'trigger','morning')"><span class="opt-icon">☀️</span>Morgens</button>
+      <button class="option-btn" onclick="selectOb(this,'trigger','lunch')"><span class="opt-icon">🍽️</span>Beim Essen</button>
+      <button class="option-btn" onclick="selectOb(this,'trigger','afternoon')"><span class="opt-icon">😴</span>Nachmittags-Tief</button>
+      <button class="option-btn" onclick="selectOb(this,'trigger','social')"><span class="opt-icon">👥</span>Sozial/Stress</button>
+    </div>
+    <button class="btn-primary" onclick="nextObStep()">Weiter →</button>
+  </div>
+
+  <div class="ob-step" id="ob3">
+    <div class="ob-emoji">🎯</div>
+    <h1 class="ob-title">Dein <em>Ziel</em> in 30 Tagen</h1>
+    <p class="ob-sub">Beide Wege funktionieren — wähle deinen.</p>
+    <div class="option-grid">
+      <button class="option-btn" onclick="selectOb(this,'goal','zero')"><span class="opt-icon">🚫</span>Komplett aufhören</button>
+      <button class="option-btn" onclick="selectOb(this,'goal','reduce')"><span class="opt-icon">📉</span>Stark reduzieren</button>
+      <button class="option-btn" onclick="selectOb(this,'goal','replace')"><span class="opt-icon">💧</span>Ersetzen</button>
+      <button class="option-btn" onclick="selectOb(this,'goal','slow')"><span class="opt-icon">🐢</span>Langsam vorgehen</button>
+    </div>
+    <label class="input-label" style="margin-top:4px">Dein Name (optional)</label>
+    <input class="styled-input" id="nameInput" type="text" placeholder="z. B. Max">
+    <button class="btn-primary" onclick="finishOnboarding()">🚀 App starten</button>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════════ -->
+<div class="app" id="mainApp">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">💧</div>
+      <span class="logo-text">AquaReset</span>
+    </div>
+    <div class="streak-badge">🔥 <span id="streakCount">0</span> Tage</div>
+  </header>
+
+  <!-- ── DASHBOARD VIEW ── -->
+  <div class="view active" id="dashView">
+
+    <!-- Hero: Cola-freie Tage -->
+    <div class="hero-card">
+      <div class="days-label">🏆 COLA-FREIE TAGE</div>
+      <div class="days-number" id="daysNumber">0</div>
+      <div class="days-unit">von 30 Tagen Ziel</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div class="progress-label">
+        <span id="progressText">Tag 0</span>
+        <span>Ziel: 30 Tage 🎯</span>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon">🍬</div>
+        <div class="stat-value" id="sugarSaved">0g</div>
+        <div class="stat-label">Zucker gespart</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💶</div>
+        <div class="stat-value" id="moneySaved">0€</div>
+        <div class="stat-label">Geld gespart</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💧</div>
+        <div class="stat-value" id="replacementCount">0</div>
+        <div class="stat-label">Ersetzungen</div>
+      </div>
+    </div>
+
+    <!-- Core Action Buttons -->
+    <div class="action-section">
+      <div class="section-title">Was hast du gerade getan?</div>
+      <div class="action-grid">
+        <button class="action-btn btn-bad" onclick="openColaModal()">
+          <span class="btn-icon">🥤</span>
+          Ich habe Cola getrunken
+        </button>
+        <button class="action-btn btn-good" onclick="logReplacement()">
+          <span class="btn-icon">💧</span>
+          Ich habe ersetzt ✓
+        </button>
+        <!-- PREMIUM: Craving Button – gated -->
+        <button class="action-btn btn-craving" onclick="handleCravingClick()">
+          <span class="btn-icon" id="cravingIcon">🧠</span>
+          <div class="btn-label">
+            <strong id="cravingBtnText">Ich habe Lust auf Cola</strong>
+            <span id="cravingBtnSub">Hilfe bei Cravings — Premium Feature</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- SMART REPLACEMENT ENGINE – Premium Feature -->
+    <div class="section-title">🤖 Smart Replacement Engine</div>
+    <div class="smart-engine-card" id="smartEngineCard">
+      <div class="engine-header">
+        <div class="engine-tag">✨ Premium</div>
+        <div id="enginePremiumBadge" class="premium-badge" style="display:none">⭐ Aktiv</div>
+      </div>
+
+      <!-- Locked State -->
+      <div class="engine-locked-overlay" id="engineLocked" onclick="openPremiumModal()" style="display:flex;flex-direction:column;align-items:center">
+        <div class="lock-icon">🔒</div>
+        <p style="font-size:14px;font-weight:600;color:#c084fc;margin-bottom:4px">Personalisierte Strategien</p>
+        <p style="font-size:12px;color:var(--text-muted);text-align:center">Upgrade für smarte, auf dich abgestimmte Ersatz-Vorschläge basierend auf deinem Trigger-Profil.</p>
+        <span style="margin-top:12px;font-size:12px;font-weight:700;color:var(--premium);letter-spacing:0.06em">UPGRADE FÜR 6,99€/MONAT →</span>
+      </div>
+
+      <!-- Unlocked State -->
+      <div class="engine-content" id="engineContent">
+        <div id="suggestionList"></div>
+      </div>
+    </div>
+
+    <!-- Upgrade Button -->
+    <div style="margin-bottom:16px">
+      <button class="upgrade-btn" id="upgradeBtnMain" onclick="openPremiumModal()">
+        ⭐ Upgrade auf Premium <span class="price-tag">6,99€/Monat</span>
+      </button>
+    </div>
+
+    <!-- Daily Challenge -->
+    <div class="section-title">Tages-Challenge</div>
+    <div class="challenge-card">
+      <div class="challenge-header">
+        <span class="challenge-tag">💪 Challenge</span>
+        <span class="challenge-xp" id="challengeXP">+30 XP</span>
+      </div>
+      <div class="challenge-title" id="challengeTitle">Lade...</div>
+      <div class="challenge-desc" id="challengeDesc"></div>
+      <button class="challenge-done-btn" id="challengeBtn" onclick="completeChallenge()">✓ Erledigt!</button>
+    </div>
+
+    <!-- Week Graph -->
+    <div class="tips-card">
+      <div class="section-title" style="margin-bottom:0">📊 Diese Woche</div>
+      <div class="week-graph" id="weekGraph"></div>
+      <div class="graph-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#ff4757"></div>Cola</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Ersatz/Wasser</div>
+      </div>
+    </div>
+
+    <!-- Log -->
+    <div class="log-card">
+      <div class="section-title">📋 Letzte Ereignisse</div>
+      <div id="logList"><div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px">Noch keine Einträge. Fang jetzt an! 💪</div></div>
+    </div>
+
+  </div><!-- end dashView -->
+
+  <!-- ── SCIENCE VIEW ── -->
+  <div class="view" id="sciView">
+    <div style="padding:8px 0 20px">
+      <h2 style="font-family:'Playfair Display',serif;font-size:28px;font-weight:900;margin-bottom:8px">Die <em style="font-style:italic;color:var(--accent)">Wissenschaft</em><br>dahinter</h2>
+      <p style="color:var(--text-muted);font-size:14px;line-height:1.6">Warum Cola so schwer aufzugeben ist — und warum unser Ansatz funktioniert.</p>
+    </div>
+    <div class="science-card">
+      <div class="section-title">🧠 Der Habit Loop</div>
+      <div class="habit-loop">
+        <div class="loop-node"><div class="loop-icon">⚡</div><div class="loop-label">Trigger</div><div class="loop-desc">Stress, Durst, Langeweile</div></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-node"><div class="loop-icon">🥤</div><div class="loop-label">Verhalten</div><div class="loop-desc">Cola trinken</div></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-node"><div class="loop-icon">🧠</div><div class="loop-label">Belohnung</div><div class="loop-desc">Dopamin, Zucker</div></div>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.6">Cola aktiviert dieselben Belohnungspfade wie andere Suchtmittel. Zucker + Koffein + Kohlensäure erzeugen eine einzigartige Reaktion. Der Schlüssel: den <strong style="color:var(--accent)">Loop durchbrechen</strong> — neues Verhalten einsetzen, gleiche Belohnung trainieren.</p>
+    </div>
+    <div class="science-card">
+      <div class="section-title">📈 Was in deinem Körper passiert</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+        <div style="background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.1);border-radius:12px;padding:14px">
+          <strong style="font-size:13px;color:var(--accent)">Nach 24 Stunden</strong>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:4px;line-height:1.5">Blutzucker stabilisiert sich. Entzugserscheinungen möglich (Kopfschmerzen, Gereiztheit) — das ist normal und vergeht.</p>
+        </div>
+        <div style="background:rgba(0,255,157,0.05);border:1px solid rgba(0,255,157,0.1);border-radius:12px;padding:14px">
+          <strong style="font-size:13px;color:var(--accent2)">Nach 7 Tagen</strong>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:4px;line-height:1.5">Hautbild verbessert sich. Energielevel ohne Zucker-Crash. Besserer Schlaf beginnt sich einzustellen.</p>
+        </div>
+        <div style="background:rgba(255,107,53,0.05);border:1px solid rgba(255,107,53,0.1);border-radius:12px;padding:14px">
+          <strong style="font-size:13px;color:var(--accent3)">Nach 30 Tagen</strong>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:4px;line-height:1.5">Neue Gewohnheit gefestigt. Zuckerhunger stark reduziert. Bis zu 1.100 kcal/Woche eingespart.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ACHIEVEMENTS VIEW ── -->
+  <div class="view" id="achView">
+    <div style="padding:8px 0 20px">
+      <h2 style="font-family:'Playfair Display',serif;font-size:28px;font-weight:900;margin-bottom:8px">Deine <em style="font-style:italic;color:var(--accent)">Erfolge</em></h2>
+    </div>
+    <div class="achievements-card">
+      <div class="section-title">🏅 Abzeichen</div>
+      <div class="achievement-grid" id="achievementGrid"></div>
+    </div>
+    <div class="achievements-card">
+      <div class="section-title">📈 Gesamtstatistik</div>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(0,212,255,0.05);border-radius:12px;border:1px solid rgba(0,212,255,0.1)">
+          <span style="font-size:14px;color:var(--text-muted)">🏆 Längste Streak</span>
+          <span style="font-size:18px;font-weight:700;color:var(--accent)" id="bestStreak">0 Tage</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(0,255,157,0.05);border-radius:12px;border:1px solid rgba(0,255,157,0.1)">
+          <span style="font-size:14px;color:var(--text-muted)">💧 Ersetzungen gesamt</span>
+          <span style="font-size:18px;font-weight:700;color:var(--accent2)" id="totalReplacements">0x</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(255,107,53,0.05);border-radius:12px;border:1px solid rgba(255,107,53,0.1)">
+          <span style="font-size:14px;color:var(--text-muted)">🍬 Zucker gespart</span>
+          <span style="font-size:18px;font-weight:700;color:var(--accent3)" id="totalSugar">0g</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS VIEW ── -->
+  <div class="view" id="settView">
+    <div style="padding:8px 0 20px">
+      <h2 style="font-family:'Playfair Display',serif;font-size:28px;font-weight:900;margin-bottom:8px">Einstellungen</h2>
+    </div>
+    <div class="settings-card">
+      <div class="setting-item">
+        <div class="setting-left"><span class="setting-icon">👤</span><span class="setting-name">Name</span></div>
+        <span class="setting-value" id="settName">–</span>
+      </div>
+      <div class="setting-item">
+        <div class="setting-left"><span class="setting-icon">🥤</span><span class="setting-name">Konsum vorher</span></div>
+        <span class="setting-value" id="settDaily">–</span>
+      </div>
+      <div class="setting-item">
+        <div class="setting-left"><span class="setting-icon">⚡</span><span class="setting-name">Haupt-Trigger</span></div>
+        <span class="setting-value" id="settTrigger">–</span>
+      </div>
+      <div class="setting-item">
+        <div class="setting-left"><span class="setting-icon">🎯</span><span class="setting-name">Ziel</span></div>
+        <span class="setting-value" id="settGoal">–</span>
+      </div>
+    </div>
+
+    <!-- Premium Status in Settings -->
+    <div class="settings-card">
+      <div class="setting-item" onclick="openPremiumModal()" style="cursor:pointer">
+        <div class="setting-left"><span class="setting-icon">⭐</span><span class="setting-name">Premium Status</span></div>
+        <span class="setting-value" id="settPremiumStatus" style="color:var(--premium)">Nicht aktiv</span>
+      </div>
+      <div class="setting-item" onclick="toggleAnim()">
+        <div class="setting-left"><span class="setting-icon">🫧</span><span class="setting-name">Wasser-Animation</span></div>
+        <div class="toggle on" id="animToggle"></div>
+      </div>
+    </div>
+
+    <div style="padding:8px 0">
+      <p style="font-size:12px;color:var(--text-muted);line-height:1.6;margin-bottom:16px;padding:14px;background:rgba(0,212,255,0.04);border-radius:12px;border:1px solid var(--border)">
+        💡 <strong>Tipp der Woche:</strong> Stelle dein Lieblingsglas mit eiskaltem Sprudelwasser immer sichtbar auf deinen Schreibtisch. Was du siehst, trinkst du.
+      </p>
+    </div>
+    <button class="reset-btn" onclick="confirmReset()">🗑️ Alle Daten zurücksetzen</button>
+    <p class="version-tag">AquaReset v2.0 · Made with 💧</p>
+  </div>
+
+</div><!-- end mainApp -->
+
+<!-- ── BOTTOM NAV ── -->
+<nav class="bottom-nav" id="bottomNav" style="display:none">
+  <div class="nav-item active" onclick="switchView('dash',this)">
+    <span class="nav-icon">🏠</span><span class="nav-label">HOME</span>
+  </div>
+  <div class="nav-item" onclick="switchView('sci',this)">
+    <span class="nav-icon">🧪</span><span class="nav-label">WISSEN</span>
+  </div>
+  <div class="nav-item" onclick="switchView('ach',this)">
+    <span class="nav-icon">🏅</span><span class="nav-label">ERFOLGE</span>
+  </div>
+  <div class="nav-item" onclick="switchView('sett',this)">
+    <span class="nav-icon">⚙️</span><span class="nav-label">SETTINGS</span>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════ -->
+
+<!-- Cola Logging Modal -->
+<div class="modal-overlay" id="colaModal" onclick="closeModalOutside(event,'colaModal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h2 class="modal-title">🥤 Wie viel hast du getrunken?</h2>
+    <p class="modal-sub">Kein Urteil — Ehrlichkeit ist die Grundlage jeder Veränderung. Jeder Rückfall ist Daten.</p>
+    <div class="amount-selector">
+      <button class="amount-btn" onclick="selectAmount(this,'0.25')">¼ Dose<br><span style="font-size:11px;color:var(--text-muted)">~83ml</span></button>
+      <button class="amount-btn" onclick="selectAmount(this,'0.5')">½ Dose<br><span style="font-size:11px;color:var(--text-muted)">~165ml</span></button>
+      <button class="amount-btn selected" onclick="selectAmount(this,'1')">1 Dose<br><span style="font-size:11px;color:var(--text-muted)">330ml</span></button>
+      <button class="amount-btn" onclick="selectAmount(this,'2')">1 Flasche<br><span style="font-size:11px;color:var(--text-muted)">500ml+</span></button>
+    </div>
+    <button class="btn-primary" onclick="logCola()" style="background:linear-gradient(135deg,#ff4757,#ff6b35)">Eintragen & Weiterlernen</button>
+  </div>
+</div>
+
+<!-- Premium Upgrade Modal -->
+<div class="modal-overlay" id="premiumModal" onclick="closeModalOutside(event,'premiumModal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="premium-modal-icon">⭐</div>
+    <h2 class="modal-title" style="text-align:center;background:linear-gradient(135deg,var(--premium),var(--premium2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">AquaReset Premium</h2>
+    <p class="modal-sub" style="text-align:center">Schalte die gesamte Kraft der App frei und höre <em>dauerhaft</em> mit Cola auf.</p>
+
+    <div class="premium-price-row">
+      <div>
+        <div class="price">6,99€</div>
+        <div class="per">pro Monat · jederzeit kündbar</div>
+      </div>
+      <div style="font-size:28px">🏆</div>
+    </div>
+
+    <div class="feature-list">
+      <div class="feature-row"><span class="feature-check">✦</span> <strong>Craving-Interventionen</strong> — sofortige Hilfe bei Cola-Lust</div>
+      <div class="feature-row"><span class="feature-check">✦</span> <strong>Smart Replacement Engine</strong> — personalisierte Strategien</div>
+      <div class="feature-row"><span class="feature-check">✦</span> <strong>30-Sekunden Trick</strong> mit Guided-Timer</div>
+      <div class="feature-row"><span class="feature-check">✦</span> <strong>Trigger-basierte Empfehlungen</strong> — abgestimmt auf dich</div>
+      <div class="feature-row"><span class="feature-check">✦</span> <strong>Alle zukünftigen Features</strong> inklusive</div>
+    </div>
+
+    <button class="upgrade-btn" onclick="activatePremium()">
+      🚀 Jetzt für 6,99€/Monat upgraden
+    </button>
+    <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:12px">Keine Bindung · Sofort kündbar · Sicher</p>
+  </div>
+</div>
+
+<!-- Craving Intervention Modal (Premium) -->
+<div class="modal-overlay" id="cravingModal" onclick="closeModalOutside(event,'cravingModal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h2 class="modal-title">🧠 Craving-Intervention</h2>
+    <p class="modal-sub">Halt kurz inne — dein Gehirn testet dich. Folge diesen Schritten:</p>
+
+    <div class="craving-steps">
+      <div class="craving-step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <h4>⏱️ Warte 30 Sekunden</h4>
+          <p>Das Craving wird in 30 Sek. von alleine schwächer. Wissenschaftlich belegt.</p>
+        </div>
+      </div>
+      <div class="craving-step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <h4 id="cravingTrickTitle">💧 Trink jetzt Wasser</h4>
+          <p id="cravingTrickDesc">Nimm ein Glas kaltes Wasser und trinke es langsam aus.</p>
+        </div>
+      </div>
+      <div class="craving-step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <h4>💬 Erinner dich an dein Warum</h4>
+          <p id="cravingMotivation">Du bist schon so weit gekommen. Ein Craving ist kein Rückfall — nur ein Test.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="timer-display" id="cravingTimer">00:30</div>
+    <div class="timer-label">Drücke Start — das Craving vergeht</div>
+
+    <div style="margin-bottom:16px">
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase">🔄 Ersetze jetzt mit:</p>
+      <div id="replacementChips" style="display:flex;flex-wrap:wrap"></div>
+    </div>
+
+    <button class="btn-primary" id="timerStartBtn" onclick="startCravingTimer()" style="margin-bottom:10px">▶ Timer starten (30 Sek.)</button>
+    <button class="btn-primary" onclick="cravingResisted()" style="background:linear-gradient(135deg,var(--accent2),#00bb73)">✅ Ich hab's widerstanden!</button>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<!-- Celebration overlay -->
+<div class="celebration" id="celebration" onclick="hideCelebration()">
+  <div class="celebration-content">
+    <div class="celebration-emoji" id="celebEmoji">🎉</div>
+    <div class="celebration-title" id="celebTitle">Wow!</div>
+    <div class="celebration-sub" id="celebSub">Du bist auf dem richtigen Weg.</div>
+    <button class="btn-primary" style="max-width:200px;margin:0 auto" onclick="hideCelebration()">Weiter! 💪</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+// ═══════════════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════════════
+
+const SUGAR_PER_330ML  = 35;   // grams per can
+const PRICE_PER_DOSE   = 1.30; // € per can
+const STORAGE_KEY      = 'aquareset_v2';
+
+// ═══════════════════════════════════════════════════════
+// STATE — isPremium starts false; all premium features gated
+// ═══════════════════════════════════════════════════════
+
+let state = {
+  onboarded:        false,
+  isPremium:        false,     // ← PREMIUM GATE: always false until user upgrades
+  name:             '',
+  daily:            '',
+  trigger:          '',
+  goal:             '',
+  startDate:        null,
+  streak:           0,
+  bestStreak:       0,
+  log:              [],        // { type, amount, time, note }
+  totalReplacements: 0,
+  challengeLastDate: null,
+  achievements:     {},
+  animEnabled:      true
+};
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════════
+// PREMIUM FEATURE GATING
+// ═══════════════════════════════════════════════════════
+
+/**
+ * activatePremium — flips isPremium to true and updates all UI
+ */
+function activatePremium() {
+  state.isPremium = true;
+  saveState();
+  closeModal('premiumModal');
+  updatePremiumUI();
+  launchConfetti();
+  setTimeout(() => showCelebration('premium'), 400);
+}
+
+/**
+ * updatePremiumUI — called on boot and after premium activation.
+ * Shows/hides gated elements depending on isPremium flag.
+ */
+function updatePremiumUI() {
+  const ip = state.isPremium;
+
+  // Upgrade button text
+  const upgradeBtn = document.getElementById('upgradeBtnMain');
+  if (ip) {
+    upgradeBtn.textContent = '✅ Premium aktiv — danke!';
+    upgradeBtn.classList.add('active');
+    upgradeBtn.onclick = null;
+  } else {
+    upgradeBtn.innerHTML = '⭐ Upgrade auf Premium <span class="price-tag">6,99€/Monat</span>';
+    upgradeBtn.classList.remove('active');
+    upgradeBtn.onclick = openPremiumModal;
+  }
+
+  // Craving button subtitle
+  document.getElementById('cravingBtnSub').textContent = ip
+    ? 'Sofort-Hilfe bei Cola-Hunger' : 'Hilfe bei Cravings — Premium Feature';
+
+  // Smart Engine card
+  document.getElementById('engineLocked').style.display  = ip ? 'none'  : 'flex';
+  document.getElementById('engineContent').style.display = ip ? 'block' : 'none';
+  document.getElementById('enginePremiumBadge').style.display = ip ? 'flex' : 'none';
+  if (ip) renderSmartEngine();
+
+  // Settings premium status
+  const settP = document.getElementById('settPremiumStatus');
+  if (settP) {
+    settP.textContent = ip ? '⭐ Aktiv' : 'Nicht aktiv';
+    settP.style.color = ip ? 'var(--accent2)' : 'var(--premium)';
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// SMART REPLACEMENT ENGINE (Premium)
+// ═══════════════════════════════════════════════════════
+
+const SUGGESTIONS_BY_TRIGGER = {
+  morning: [
+    { icon: '🍋', title: 'Morgens: Zitronenwasser-Ritual', desc: 'Beginne jeden Morgen mit 300ml lauwarmem Wasser + ½ Zitrone. Koffein-Effekt durch Aktivierung der Verdauung.' },
+    { icon: '🍵', title: 'Grüner Tee statt Koffein-Cola', desc: 'L-Theanin + Koffein im grünen Tee: wacher ohne Zuckercrash. Starte damit, wenn du sonst zur Cola greifst.' },
+    { icon: '💡', title: 'Heute: 1 Cola durch Sprudelwasser ersetzen', desc: 'Nur 1 Ersetzung zählt bereits. Dein Gehirn lernt: "Sprudelwasser = morgendliche Belohnung".' }
+  ],
+  lunch: [
+    { icon: '🥂', title: 'Beim Essen: Sprudelwasser + Zitrone', desc: 'Du trinkst oft beim Essen Cola → ersetze mit eiskaltem Sprudelwasser + Zitronenscheibe. Gleiches Mundgefühl, null Zucker.' },
+    { icon: '🌿', title: 'Minzwasser-Upgrade', desc: 'Stell morgen früh Minzwasser an. Beim Mittag ist es kalt und fertig. Abwechslung macht das Ersetzen leichter.' },
+    { icon: '📊', title: 'Versuche heute 1 Cola zu ersetzen', desc: 'Nur 1 Ersetzung beim Mittagessen — das reicht für heute. Konsequenz schlägt Perfektion.' }
+  ],
+  afternoon: [
+    { icon: '⚡', title: 'Nachmittags-Crash: Mate oder Eistee', desc: 'Das Nachmittags-Tief will Zucker + Koffein. Bio-Eistee (ungesüßt) oder Club Mate liefert das sauber.' },
+    { icon: '🧊', title: 'Eiskaltes Sprudelwasser sofort bereitstellen', desc: 'Du greifst aus Gewohnheit nach Cola — stelle ab jetzt 16:00 Uhr eine Flasche Sprudelwasser auf deinen Tisch.' },
+    { icon: '🏃', title: '5 Minuten Bewegung statt Cola', desc: 'Das Nachmittags-Craving ist Energie-Hunger. 5 Min. spazieren = dieselbe Wirkung, kein Zucker.' }
+  ],
+  social: [
+    { icon: '🥤', title: 'Social-Ersatz: Sprudelwasser als Upgrade', desc: 'Du trinkst Cola sozial oder bei Stress → bestelle Sprudelwasser mit Limette. Niemand merkt es, du schon.' },
+    { icon: '🧘', title: 'Stress-Craving: Atemübung zuerst', desc: '4 Sekunden einatmen, 6 halten, 8 ausatmen. Das Craving reduziert sich in 60 Sekunden nachweislich.' },
+    { icon: '💬', title: 'Sage einmal "Ich trinke gerade kein Cola"', desc: 'Es laut aussprechen aktiviert Commitment. Dein soziales Umfeld wird zum Accountability-Partner.' }
+  ]
+};
+
+function renderSmartEngine() {
+  const trigger    = state.trigger || 'lunch';
+  const suggestions = SUGGESTIONS_BY_TRIGGER[trigger] || SUGGESTIONS_BY_TRIGGER.lunch;
+  const list       = document.getElementById('suggestionList');
+  list.innerHTML   = suggestions.map(s => `
+    <div class="suggestion-item">
+      <div class="suggestion-icon">${s.icon}</div>
+      <div class="suggestion-content">
+        <h4>${s.title}</h4>
+        <p>${s.desc}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// CRAVING INTERVENTION (Premium)
+// ═══════════════════════════════════════════════════════
+
+const CRAVING_TRICKS = {
+  morning:   { title: '💧 Trink jetzt ein Glas warmes Zitronenwasser', desc: 'Geh zur Küche, mach es warm, add Zitrone. Das Ritual ersetzt das Cola-Ritual.' },
+  lunch:     { title: '🥂 Geh jetzt Sprudelwasser holen', desc: 'Eiskaltes Sprudelwasser + Zitrone. Dieselbe Kohlensäure, null Zucker.' },
+  afternoon: { title: '🧊 Eiskaltes Wasser — sofort trinken', desc: 'Steh auf, geh zum Kühlschrank. Bewegung + kaltes Wasser brechen den Craving-Loop.' },
+  social:    { title: '🌿 Atemübung: 4-6-8', desc: '4 Sek. einatmen, 6 halten, 8 ausatmen. Dreimal. Das Cortisol-Level sinkt spürbar.' }
+};
+
+const REPLACEMENT_CHIPS = {
+  morning:   ['💧 Zitronenwasser', '🍵 Grüner Tee', '🥭 Frucht-Infusion'],
+  lunch:     ['🥂 Sprudelwasser + Zitrone', '🌿 Minzwasser', '🍋 Limo (ungesüßt)'],
+  afternoon: ['🧊 Eiswasser', '⚡ Club Mate', '🫖 Eistee (ungesüßt)'],
+  social:    ['🥂 Sprudelwasser + Limette', '🍓 Frucht-Schorle', '💧 Wasser mit Gurke']
+};
+
+const MOTIVATIONS = [
+  'Du bist schon so weit gekommen. Ein Craving ist kein Rückfall — nur ein Test.',
+  'Jedes Craving das du überwindest macht das nächste schwächer.',
+  'Dein zukünftiges Ich dankt dir gerade für diese Entscheidung.',
+  'Die Gewohnheit formt sich jetzt — in diesem Moment.',
+  '30 Sekunden Disziplin > eine Dose Cola. Du schaffst das.'
+];
+
+let cravingTimerInterval = null;
+
+function handleCravingClick() {
+  // PREMIUM GATE: Block if not premium
+  if (!state.isPremium) {
+    showPremiumGatePopup();
+    return;
+  }
+  // Premium: show intervention
+  openCravingModal();
+}
+
+function showPremiumGatePopup() {
+  // Show a premium-locked toast and then open upgrade modal
+  showToast('🔒 Dieses Feature ist nur für Premium Nutzer (6,99€/Monat)');
+  setTimeout(() => openPremiumModal(), 800);
+}
+
+function openCravingModal() {
+  const trigger = state.trigger || 'lunch';
+  const trick   = CRAVING_TRICKS[trigger] || CRAVING_TRICKS.lunch;
+  const chips   = REPLACEMENT_CHIPS[trigger] || REPLACEMENT_CHIPS.lunch;
+  const motive  = MOTIVATIONS[Math.floor(Math.random() * MOTIVATIONS.length)];
+
+  document.getElementById('cravingTrickTitle').textContent = trick.title;
+  document.getElementById('cravingTrickDesc').textContent  = trick.desc;
+  document.getElementById('cravingMotivation').textContent = motive;
+  document.getElementById('cravingTimer').textContent      = '00:30';
+  document.getElementById('timerStartBtn').textContent     = '▶ Timer starten (30 Sek.)';
+  document.getElementById('timerStartBtn').disabled        = false;
+
+  document.getElementById('replacementChips').innerHTML = chips.map(c =>
+    `<span class="replacement-chip">${c}</span>`
+  ).join('');
+
+  clearInterval(cravingTimerInterval);
+  document.getElementById('cravingModal').classList.add('show');
+}
+
+function startCravingTimer() {
+  let secs = 30;
+  const timerEl = document.getElementById('cravingTimer');
+  const btnEl   = document.getElementById('timerStartBtn');
+  btnEl.disabled = true;
+  btnEl.textContent = '⏳ Läuft...';
+  clearInterval(cravingTimerInterval);
+  cravingTimerInterval = setInterval(() => {
+    secs--;
+    const m = String(Math.floor(secs/60)).padStart(2,'0');
+    const s = String(secs % 60).padStart(2,'0');
+    timerEl.textContent = `${m}:${s}`;
+    if (secs <= 0) {
+      clearInterval(cravingTimerInterval);
+      timerEl.textContent = '✅ Geschafft!';
+      btnEl.textContent = '✅ Timer fertig!';
+      showToast('⏱️ 30 Sekunden vorbei. Das Schlimmste ist vorbei!');
+    }
+  }, 1000);
+}
+
+function cravingResisted() {
+  clearInterval(cravingTimerInterval);
+  closeModal('cravingModal');
+  // Log as a craving resisted entry
+  state.log.unshift({ type: 'premium', amount: 0, time: new Date().toISOString(), note: '💜 Craving widerstanden — Premium Intervention' });
+  state.totalReplacements = (state.totalReplacements || 0) + 1;
+  saveState();
+  refreshDashboard();
+  renderLog();
+  showToast('💜 Stark! Du hast ein Craving besiegt. +20 Willenskraft!');
+  launchConfetti();
+}
+
+// ═══════════════════════════════════════════════════════
+// ONBOARDING
+// ═══════════════════════════════════════════════════════
+
+let obStep = 0;
+const obSelections = {};
+
+function nextObStep() {
+  document.getElementById(`ob${obStep}`).classList.remove('active');
+  obStep++;
+  document.getElementById(`ob${obStep}`).classList.add('active');
+}
+
+function selectOb(el, key, val) {
+  el.parentNode.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  obSelections[key] = val;
+}
+
+function finishOnboarding() {
+  state.onboarded  = true;
+  state.name       = document.getElementById('nameInput').value.trim() || 'Du';
+  state.daily      = obSelections.daily   || '1';
+  state.trigger    = obSelections.trigger || 'lunch';
+  state.goal       = obSelections.goal    || 'reduce';
+  state.startDate  = new Date().toISOString().split('T')[0];
+  saveState();
+  bootApp();
+}
+
+// ═══════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════
+
+function boot() {
+  createBubbles();
+  loadState();
+  if (state.onboarded) bootApp();
+}
+
+function bootApp() {
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('mainApp').style.display    = 'block';
+  document.getElementById('bottomNav').style.display  = 'flex';
+  updatePremiumUI();
+  checkStreak();
+  refreshDashboard();
+  renderChallenge();
+  renderAchievements();
+  renderSettings();
+  renderWeekGraph();
+  renderLog();
+}
+
+// ═══════════════════════════════════════════════════════
+// STREAK & DAYS
+// ═══════════════════════════════════════════════════════
+
+function getTodayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function getColaFreeDays() {
+  if (!state.startDate) return 0;
+  const today   = new Date();
+  const start   = new Date(state.startDate);
+  return Math.max(0, Math.floor((today - start) / (1000*60*60*24)));
+}
+
+function checkStreak() {
+  let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const d  = new Date();
+    d.setDate(d.getDate() - i);
+    const ds = d.toISOString().split('T')[0];
+    if (ds < state.startDate) break;
+    const hadCola = state.log.some(l => l.type === 'cola' && l.time.startsWith(ds));
+    if (!hadCola) streak++;
+    else if (i > 0) break;
+  }
+  state.streak = streak;
+  if (state.streak > (state.bestStreak || 0)) state.bestStreak = state.streak;
+  saveState();
+}
+
+// ═══════════════════════════════════════════════════════
+// STAT CALCULATIONS
+// ═══════════════════════════════════════════════════════
+
+function getSugarSaved() {
+  const days        = getColaFreeDays();
+  const avgDoses    = { '1':1, '2-3':2.5, '4-5':4.5, '6+':7 }[state.daily] || 1;
+  const consumed    = state.log.filter(l=>l.type==='cola').reduce((a,l)=>a+(l.amount*330),0) / 330;
+  const netSaved    = Math.max(0, days * avgDoses - consumed);
+  return Math.round(netSaved * SUGAR_PER_330ML);
+}
+
+function getMoneySaved() {
+  const days     = getColaFreeDays();
+  const avgDoses = { '1':1, '2-3':2.5, '4-5':4.5, '6+':7 }[state.daily] || 1;
+  const consumed = state.log.filter(l=>l.type==='cola').reduce((a,l)=>a+(l.amount*330),0) / 330;
+  return Math.max(0, (days * avgDoses - consumed) * PRICE_PER_DOSE).toFixed(2);
+}
+
+// ═══════════════════════════════════════════════════════
+// DASHBOARD RENDER
+// ═══════════════════════════════════════════════════════
+
+function refreshDashboard() {
+  checkStreak();
+  const days = getColaFreeDays();
+  const pct  = Math.min(100, (days / 30) * 100);
+
+  document.getElementById('daysNumber').textContent      = days;
+  document.getElementById('progressFill').style.width   = pct + '%';
+  document.getElementById('progressText').textContent    = `Tag ${days}`;
+  document.getElementById('streakCount').textContent     = state.streak;
+  document.getElementById('sugarSaved').textContent      = getSugarSaved() + 'g';
+  document.getElementById('moneySaved').textContent      = getMoneySaved() + '€';
+  document.getElementById('replacementCount').textContent = (state.totalReplacements || 0);
+
+  // Achievements view stats
+  const bsEl = document.getElementById('bestStreak');
+  const trEl = document.getElementById('totalReplacements');
+  const tsEl = document.getElementById('totalSugar');
+  if (bsEl) bsEl.textContent = (state.bestStreak || 0) + ' Tage';
+  if (trEl) trEl.textContent = (state.totalReplacements || 0) + 'x';
+  if (tsEl) tsEl.textContent = getSugarSaved() + 'g';
+
+  checkAchievements();
+}
+
+// ═══════════════════════════════════════════════════════
+// LOGGING ACTIONS
+// ═══════════════════════════════════════════════════════
+
+let selectedAmount = '1';
+
+function openColaModal() {
+  document.getElementById('colaModal').classList.add('show');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+  clearInterval(cravingTimerInterval);
+}
+
+function closeModalOutside(e, id) {
+  if (e.target === document.getElementById(id)) closeModal(id);
+}
+
+function openPremiumModal() {
+  document.getElementById('premiumModal').classList.add('show');
+}
+
+function selectAmount(el, val) {
+  document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedAmount = val;
+}
+
+function logCola() {
+  const labels = { '0.25':'¼ Dose', '0.5':'½ Dose', '1':'1 Dose (330ml)', '2':'1 Flasche (500ml+)' };
+  const entry  = {
+    type:   'cola',
+    amount: parseFloat(selectedAmount),
+    time:   new Date().toISOString(),
+    note:   labels[selectedAmount] + ' Cola getrunken'
+  };
+  state.log.unshift(entry);
+  saveState();
+  closeModal('colaModal');
+  refreshDashboard();
+  renderWeekGraph();
+  renderLog();
+  showToast('📊 Eingetragen. Jedes Mal ehrlich sein macht stärker. Nächstes Mal ersetzen?');
+}
+
+function logReplacement() {
+  state.log.unshift({
+    type:   'water',
+    amount: 1,
+    time:   new Date().toISOString(),
+    note:   '💧 Cola durch Sprudelwasser / Ersatz ersetzt'
+  });
+  state.totalReplacements = (state.totalReplacements || 0) + 1;
+  saveState();
+  refreshDashboard();
+  renderWeekGraph();
+  renderLog();
+  showToast('💧 Ersetzung gespeichert! Jede Ersetzung formt neue Gewohnheiten.');
+
+  if (state.totalReplacements === 1) setTimeout(() => showCelebration('first_replace'), 400);
+  if (state.totalReplacements === 10) { setTimeout(() => showCelebration('ten_replace'), 400); launchConfetti(); }
+}
+
+// ═══════════════════════════════════════════════════════
+// CHALLENGES
+// ═══════════════════════════════════════════════════════
+
+const CHALLENGES = [
+  { title: '💧 Wasserflaschen-Challenge', desc: 'Trink heute 2 Liter Wasser, bevor du nach etwas anderem greifst. Stell eine volle Flasche sichtbar hin.', xp: 30 },
+  { title: '🌿 Upgrade dein Wasser', desc: 'Pimpe dein Wasser: Minze + Gurke + Eis. Mach es zu deinem Signature Drink.', xp: 40 },
+  { title: '🔍 Trigger-Detective', desc: 'Wenn du Lust auf Cola hast: Schreib auf, was davor passiert ist. Uhrzeit, Situation, Stimmung.', xp: 50 },
+  { title: '🔄 Ersetz-Challenge', desc: 'Ersetze heute JEDE Cola-Situation durch Sprudelwasser. Auch beim Essen, auch abends.', xp: 35 },
+  { title: '⏱️ Cold Turkey Stunde', desc: 'Wähle 3 Stunden heute, in denen du nur Wasser trinkst. Stell dir eine Erinnerung.', xp: 25 },
+  { title: '🛒 Einkauf-Mission', desc: 'Kauf heute eine neue Sprudelwasser-Sorte, die du noch nie probiert hast.', xp: 45 },
+  { title: '🔗 Habit Stacking', desc: 'Verknüpfe Wasser trinken mit etwas, das du täglich tust — Zähneputzen, Handy checken, Kaffee kochen.', xp: 40 },
+  { title: '🍬 Zucker-Kalkulator', desc: 'Berechne, wie viel Zucker du diese Woche gemieden hast. Stelle dir das bildlich vor.', xp: 30 },
+  { title: '👥 Social Challenge', desc: 'Erkläre einem Freund warum du Cola weglässt. Commitment schafft Verbindlichkeit.', xp: 60 },
+  { title: '🍵 Koffein-Alternativ', desc: 'Ersetze Cola-Koffein durch grünen Tee oder Espresso. Saubere Energie, kein Zucker.', xp: 35 },
+];
+
+function getDailyChallenge() {
+  const today = getTodayStr();
+  const idx   = [...today].reduce((a,c) => a + c.charCodeAt(0), 0) % CHALLENGES.length;
+  return CHALLENGES[idx];
+}
+
+function renderChallenge() {
+  const ch   = getDailyChallenge();
+  const done = state.challengeLastDate === getTodayStr();
+  document.getElementById('challengeTitle').textContent = ch.title;
+  document.getElementById('challengeDesc').textContent  = ch.desc;
+  document.getElementById('challengeXP').textContent    = '+' + ch.xp + ' XP';
+  const btn  = document.getElementById('challengeBtn');
+  btn.disabled    = done;
+  btn.textContent = done ? '✅ Heute erledigt!' : '✓ Erledigt!';
+}
+
+function completeChallenge() {
+  if (state.challengeLastDate === getTodayStr()) return;
+  const ch  = getDailyChallenge();
+  state.challengeLastDate = getTodayStr();
+  state.log.unshift({ type:'water', amount:0, time:new Date().toISOString(), note:'⚡ Challenge erledigt: ' + ch.title });
+  saveState();
+  renderChallenge();
+  refreshDashboard();
+  renderLog();
+  showToast('⚡ Challenge erledigt! +' + ch.xp + ' XP gedanklich gesammelt!');
+  launchConfetti();
+}
+
+// ═══════════════════════════════════════════════════════
+// ACHIEVEMENTS
+// ═══════════════════════════════════════════════════════
+
+const ACHIEVEMENT_DEFS = [
+  { id:'first_day',  icon:'🌊', name:'Erste Welle',    check: s => getColaFreeDays() >= 1 },
+  { id:'three_days', icon:'🏄', name:'3 Tage stark',   check: s => s.streak >= 3 },
+  { id:'week',       icon:'⭐', name:'Erste Woche',     check: s => s.streak >= 7 },
+  { id:'two_weeks',  icon:'🌟', name:'2 Wochen',        check: s => s.streak >= 14 },
+  { id:'month',      icon:'🏆', name:'30 Tage!',        check: s => s.streak >= 30 },
+  { id:'replacer',   icon:'💧', name:'Ersetzer',        check: s => (s.totalReplacements||0) >= 10 },
+  { id:'challenger', icon:'💪', name:'Challenger',      check: s => !!s.challengeLastDate },
+  { id:'premium_ach',icon:'⭐', name:'Premium',         check: s => s.isPremium },
+];
+
+function checkAchievements() {
+  const a = state.achievements || {};
+  ACHIEVEMENT_DEFS.forEach(def => { if (def.check(state)) a[def.id] = true; });
+  state.achievements = a;
+  saveState();
+}
+
+function renderAchievements() {
+  const grid = document.getElementById('achievementGrid');
+  if (!grid) return;
+  grid.innerHTML = ACHIEVEMENT_DEFS.map(a => `
+    <div class="achievement ${state.achievements?.[a.id] ? 'unlocked' : ''}">
+      <div class="achievement-icon">${a.icon}</div>
+      <div class="achievement-name">${a.name}</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// WEEK GRAPH
+// ═══════════════════════════════════════════════════════
+
+function renderWeekGraph() {
+  const graph   = document.getElementById('weekGraph');
+  if (!graph) return;
+  const days    = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+  const today   = new Date();
+  const maxVal  = 3;
+  let html = '';
+  for (let i = 6; i >= 0; i--) {
+    const d  = new Date(today);
+    d.setDate(d.getDate() - i);
+    const ds = d.toISOString().split('T')[0];
+    const dayName = days[d.getDay() === 0 ? 6 : d.getDay() - 1];
+    const colaAmt  = state.log.filter(l=>l.type==='cola'  && l.time.startsWith(ds)).reduce((a,l)=>a+l.amount,0);
+    const waterAmt = Math.min(state.log.filter(l=>l.type!=='cola' && l.time.startsWith(ds)).length, maxVal);
+    const colaH  = Math.round((Math.min(colaAmt,maxVal)/maxVal)*60);
+    const waterH = Math.round((waterAmt/maxVal)*60);
+    html += `
+      <div class="day-bar-wrap">
+        ${waterH > 0 ? `<div class="day-bar water" style="height:${waterH}px"></div>` : ''}
+        ${colaH  > 0 ? `<div class="day-bar cola"  style="height:${colaH}px"></div>`  : ''}
+        ${colaH === 0 && waterH === 0 ? `<div class="day-bar" style="height:4px;background:rgba(255,255,255,0.06)"></div>` : ''}
+        <div class="day-bar-label">${dayName}</div>
+      </div>`;
+  }
+  graph.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════
+// LOG
+// ═══════════════════════════════════════════════════════
+
+function renderLog() {
+  const list   = document.getElementById('logList');
+  if (!list) return;
+  const recent = state.log.slice(0, 10);
+  if (!recent.length) {
+    list.innerHTML = `<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px">Noch keine Einträge. Fang jetzt an! 💪</div>`;
+    return;
+  }
+  list.innerHTML = recent.map(l => {
+    const t       = new Date(l.time);
+    const timeStr = t.toLocaleTimeString('de', { hour:'2-digit', minute:'2-digit' });
+    const dateStr = t.toLocaleDateString('de', { day:'2-digit', month:'2-digit' });
+    const dotCls  = l.type === 'cola' ? 'bad' : l.type === 'premium' ? 'premium' : 'good';
+    return `<div class="log-item">
+      <div class="log-dot ${dotCls}"></div>
+      <span>${l.note}</span>
+      <span class="log-time">${dateStr} ${timeStr}</span>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════
+
+function renderSettings() {
+  const triggerMap = { morning:'Morgens', lunch:'Beim Essen', afternoon:'Nachmittags', social:'Sozial/Stress' };
+  const goalMap    = { zero:'Aufhören', reduce:'Reduzieren', replace:'Ersetzen', slow:'Langsam' };
+  const el = id => document.getElementById(id);
+  if (el('settName'))    el('settName').textContent    = state.name || '–';
+  if (el('settDaily'))   el('settDaily').textContent   = state.daily || '–';
+  if (el('settTrigger')) el('settTrigger').textContent = triggerMap[state.trigger] || state.trigger || '–';
+  if (el('settGoal'))    el('settGoal').textContent    = goalMap[state.goal] || state.goal || '–';
+  updatePremiumUI();
+}
+
+function toggleAnim() {
+  state.animEnabled = !state.animEnabled;
+  saveState();
+  document.getElementById('animToggle').className = 'toggle' + (state.animEnabled ? ' on' : '');
+  document.getElementById('bgCanvas').style.display = state.animEnabled ? 'block' : 'none';
+}
+
+function confirmReset() {
+  if (confirm('Alle Daten wirklich zurücksetzen? Diese Aktion kann nicht rückgängig gemacht werden.')) {
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+
+function switchView(key, navEl) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(key + 'View').classList.add('active');
+  navEl.classList.add('active');
+  if (key === 'ach')  { renderAchievements(); refreshDashboard(); }
+  if (key === 'sett') renderSettings();
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3800);
+}
+
+// ═══════════════════════════════════════════════════════
+// CELEBRATION
+// ═══════════════════════════════════════════════════════
+
+function showCelebration(type) {
+  const configs = {
+    streak:        { emoji:'🔥', title:`${state.streak} Tage Streak!`,  sub:'Du brichst deine eigene Bestleistung.' },
+    first_replace: { emoji:'💧', title:'Erste Ersetzung!',              sub:'Eine neue Synapse geformt. So beginnt Wandel.' },
+    ten_replace:   { emoji:'🌊', title:'10 Ersetzungen!',               sub:'Dein Gehirn lernt: Wasser = Belohnung.' },
+    premium:       { emoji:'⭐', title:'Premium aktiv!',                sub:'Alle Features entsperrt. Du bist bereit.' },
+  };
+  const c = configs[type] || { emoji:'🎉', title:'Wow!', sub:'Du bist auf dem richtigen Weg.' };
+  document.getElementById('celebEmoji').textContent = c.emoji;
+  document.getElementById('celebTitle').textContent = c.title;
+  document.getElementById('celebSub').textContent   = c.sub;
+  document.getElementById('celebration').classList.add('show');
+}
+
+function hideCelebration() {
+  document.getElementById('celebration').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════════════
+// CONFETTI
+// ═══════════════════════════════════════════════════════
+
+function launchConfetti() {
+  const colors = ['#00d4ff','#00ff9d','#ff6b35','#ffd500','#a855f7','#ec4899'];
+  for (let i = 0; i < 50; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.cssText = `
+      left:${Math.random()*100}vw; top:0;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-delay:${Math.random()*0.8}s;
+      animation-duration:${2+Math.random()*2}s;
+      width:${5+Math.random()*8}px; height:${5+Math.random()*8}px;
+    `;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 4500);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// BUBBLES BACKGROUND
+// ═══════════════════════════════════════════════════════
+
+function createBubbles() {
+  const canvas = document.getElementById('bgCanvas');
+  for (let i = 0; i < 18; i++) {
+    const b    = document.createElement('div');
+    b.className = 'bubble';
+    const size = 20 + Math.random() * 80;
+    b.style.cssText = `
+      width:${size}px; height:${size}px; left:${Math.random()*100}%;
+      animation-duration:${8+Math.random()*15}s; animation-delay:${Math.random()*12}s;
+    `;
+    canvas.appendChild(b);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+
+window.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>
